@@ -1,59 +1,67 @@
 
-import streamlit as st
-import requests
 import json
 
-# Page title
+import requests
+import streamlit as st
+
+
+st.set_page_config(
+    page_title="My AI Chatbot",
+    page_icon="🤖"
+)
+
 st.title("My AI Chatbot")
 
-# Initialize chat history
+API_URL = "http://127.0.0.1:8000/chat"
+
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
-# Select chatbot role
+
 role = st.selectbox(
     "Choose chatbot role",
     ["Python Tutor", "AI/ML Tutor", "General Assistant"]
 )
 
-# Clear chat history
-if st.button("Clear Chat"):
-    st.session_state.messages = []
-    st.rerun()
 
-# Display previous chat messages
+col1, col2 = st.columns([1, 2])
+
+with col1:
+    if st.button("Clear Chat"):
+        st.session_state.messages = []
+        st.rerun()
+
+with col2:
+    if st.session_state.messages:
+        chat_history = json.dumps(
+            st.session_state.messages,
+            indent=4
+        )
+
+        st.download_button(
+            "Download Chat History",
+            data=chat_history,
+            file_name="chat_history.json",
+            mime="application/json"
+        )
+
+
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.write(message["content"])
 
-# Download conversation history
-if st.session_state.messages:
-    chat_data = json.dumps(
-        st.session_state.messages,
-        indent=4
-    )
 
-    st.download_button(
-        label="Download Chat History",
-        data=chat_data,
-        file_name="chat_history.json",
-        mime="application/json"
-    )
-
-# Get user input
 user_input = st.chat_input("Ask me anything...")
 
+
 if user_input:
-
-    # Validate user input
-    if not user_input.strip():
-        st.warning("Please enter a message.")
-
-    elif len(user_input) > 5000:
+    if len(user_input) > 5000:
         st.warning("Message is too long. Maximum 5000 characters.")
 
+    elif not user_input.strip():
+        st.warning("Please enter a message.")
+
     else:
-        # Save user message
         st.session_state.messages.append({
             "role": "user",
             "content": user_input
@@ -63,11 +71,9 @@ if user_input:
             st.write(user_input)
 
         try:
-            # Send request to FastAPI
             with st.spinner("Gemini is thinking..."):
-
                 response = requests.post(
-                    "http://127.0.0.1:8000/chat",
+                    API_URL,
                     json={
                         "messages": st.session_state.messages,
                         "role": role
@@ -76,87 +82,36 @@ if user_input:
                 )
 
                 response.raise_for_status()
-
-                # Convert API response into JSON
                 data = response.json()
 
-                # Validate API response
-                if not isinstance(data, dict) or not data.get("reply"):
-                    st.error("Invalid response received from backend.")
+            answer = data.get("reply") if isinstance(data, dict) else None
 
-                else:
-                    answer = data["reply"]
+            if not answer:
+                st.error("The backend returned an invalid response.")
+            else:
+                st.session_state.messages.append({
+                    "role": "assistant",
+                    "content": answer
+                })
 
-                    # Save assistant response
-                    st.session_state.messages.append({
-                        "role": "assistant",
-                        "content": answer
-                    })
-
-                    # Display assistant response
-                    with st.chat_message("assistant"):
-                        st.write(answer)
+                st.rerun()
 
         except requests.exceptions.Timeout:
-            st.error("Request timed out. Please try again.")
+            st.error("The request timed out. Please try again.")
 
         except requests.exceptions.ConnectionError:
-            st.error(
-                "Cannot connect to FastAPI. "
-                "Is your backend running?"
-            )
+            st.error("Cannot connect to FastAPI. Make sure the backend is running.")
 
-        except requests.exceptions.HTTPError as e:
-            st.error(f"Backend returned an HTTP error: {e}")
+        except requests.exceptions.HTTPError:
+            try:
+                error = response.json().get("detail", "Unknown backend error.")
+            except ValueError:
+                error = "The backend returned an invalid error response."
+
+            st.error(error)
 
         except requests.exceptions.RequestException as e:
-            st.error(f"API request failed: {e}")
+            st.error(f"Request failed: {e}")
 
         except ValueError:
-            st.error("Backend returned invalid JSON.")
-
-
-    # # send complete chat history to fastapi
-    # response = requests.post(
-    #     "http://127.0.0.1:8000/chat",
-    #     json={"message": st.session_state.messages}
-    # )
-    # response.raise_for_status()
-    # answer = response.json()['reply']
-
-    # # save gemini response
-    # st.session_state.messages.append({
-    #     "role":"assistant",
-    #     "content": answer
-    # })
-
-    # with st.chat_message("assistant"):
-    #     st.write(answer)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        # response = requests.post(
-        #     "http://127.0.0.1:8000/chat", json={"message":user_input}
-        # )
-
-        # answer = response.json()["reply"]
-
-        # # Store assistant response
-        # st.session_state.messages.append({
-        #     "role":"assistant",
-        #     "content":"answer"
-        # })
-        # with st.chat_message("assistant"):
-        #     st.write(answer)
+            st.error("The backend returned invalid JSON.")

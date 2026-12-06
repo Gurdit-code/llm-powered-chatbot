@@ -1,10 +1,8 @@
 
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from typing import Literal
-from fastapi import FastAPI, HTTPException
-
 
 load_dotenv()
 
@@ -24,31 +22,66 @@ class ChatRequest(BaseModel):
 
 
 ROLE_INSTRUCTIONS = {
-    "Python Tutor": "You are a Python tutor. Explain code step by step.",
-    "AI/ML Tutor": "You are an AI/ML tutor. Explain concepts with practical examples.",
-    "General Assistant": "You are a helpful general-purpose assistant."
+    "Python Tutor": (
+        "You are a friendly Python tutor. "
+        "Explain code step by step using simple language and examples."
+    ),
+    "AI/ML Tutor": (
+        "You are an AI and machine learning tutor. "
+        "Explain concepts clearly with practical examples."
+    ),
+    "General Assistant": (
+        "You are a helpful assistant. "
+        "Give clear, accurate and easy-to-understand answers."
+    )
 }
 
 
 @app.post("/chat")
 def chat(request: ChatRequest):
 
-    # Convert conversation history into text
-    conversation = ""
+    conversation = "\n".join(
+        f"{message.role}: {message.content}"
+        for message in request.messages
+    )
 
-    for message in request.messages:
-        conversation += f"{message.role}: {message.content}\n"
-
-    # Get instruction for selected chatbot role
     system_instruction = ROLE_INSTRUCTIONS.get(
         request.role,
         ROLE_INSTRUCTIONS["Python Tutor"]
     )
 
-    # Generate Gemini response using llm.py
     try:
         answer = generate_response(conversation, system_instruction)
 
+        if not answer:
+            raise HTTPException(
+                status_code=502,
+                detail="Gemini returned an empty response."
+            )
+
+        return {"reply": answer}
+
+    except HTTPException:
+        raise
+
     except Exception as e:
-        raise HTTPException(status_code=500,
-            detail = "Failed to generate AI response")
+        print(f"Gemini API error: {e}")
+
+        error = str(e)
+
+        if "504" in error or "DEADLINE_EXCEEDED" in error:
+            raise HTTPException(
+                status_code=504,
+                detail="Gemini request timed out. Please try again later."
+            )
+
+        if "503" in error or "UNAVAILABLE" in error:
+            raise HTTPException(
+                status_code=503,
+                detail="Gemini is temporarily unavailable."
+            )
+
+        raise HTTPException(
+            status_code=500,
+            detail="Something went wrong while generating the response."
+        )

@@ -32,9 +32,7 @@ An AI chatbot built using Python, FastAPI, Streamlit, and Google Gemini API. It 
 ```text
 llm_powered_chatbot/
 │
-├── frontend/
-│   └── app.py
-│
+├── app.py
 ├── main.py
 ├── llm.py
 ├── .env
@@ -86,7 +84,7 @@ python -m uvicorn main:app --reload
 Start the Streamlit frontend in another terminal:
 
 ```bash
-streamlit run frontend/app.py
+streamlit run app.py
 ```
 
 Open the frontend at:

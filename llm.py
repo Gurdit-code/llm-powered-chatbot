@@ -1,19 +1,33 @@
-import os
-from google import genai
-from google.genai import types
 
-api_key = os.getenv("GEMINI_API_KEY")
+from dotenv import load_dotenv
+from langchain_core.prompts import (ChatPromptTemplate, MessagesPlaceholder)
 
-if not api_key:
-    raise ValueError("Gemini API key not found!")
+from langchain_google_genai import ChatGoogleGenerativeAI
 
-client = genai.Client(api_key=api_key)
+load_dotenv()
 
-def generate_response(conversation, system_instruction):
-    response = client.models.generate_content(
-        model = "gemini-3.5-flash-lite",
-        contents = conversation,
-        config = types.GenerateContentConfig(system_instruction=system_instruction)
+llm = ChatGoogleGenerativeAI(
+    model="gemini-3.5-flash-lite")
 
-    )
-    return response.text
+prompt = ChatPromptTemplate.from_messages([
+    ("system", "{system_instruction}"),
+    MessagesPlaceholder(variable_name="chat_history")])
+
+chain = prompt | llm
+
+
+def generate_response(messages, system_instruction):
+    response = chain.invoke({
+        "system_instruction": system_instruction,
+        "chat_history": messages})
+
+    content = response.content
+
+    if isinstance(content, list):
+        return "".join(
+            block.get("text", "")
+            for block in content
+            if isinstance(block, dict) and block.get("type") == "text"
+        )
+
+    return content

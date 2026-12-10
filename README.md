@@ -100,12 +100,13 @@ Never upload your `.env` file or expose your Gemini API key publicly. Keep `.env
 
 ## Screenshot
 chatbot interface
-[!general chatbot](screenshots/chatbot.png)
+![general chatbot](screenshots/chatbot.png)
 
 python_tutor
-[!python tutor](screenshots/python_tutor.png)
+![python tutor](screenshots/python_tutor.png)
 ## Author
 
 Gurditta
 
 GitHub: https://github.com/Gurdit-code
+

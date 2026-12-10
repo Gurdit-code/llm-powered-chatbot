@@ -1,19 +1,12 @@
-
 fastapi
 uvicorn[standard]
 streamlit
 requests
 python-dotenv
-
 langchain
 langchain-core
 langchain-google-genai==4.5.4
 langgraph
-
 google-genai
 pydantic
-<<<<<<< HEAD:requirements.txt
-langchain-core
-=======
 filetype
->>>>>>> 07c0dc3 (change requirements.txt):requirement.txt

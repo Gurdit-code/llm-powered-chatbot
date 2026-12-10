@@ -38,6 +38,9 @@ llm_powered_chatbot/
 ├── .env
 ├── .gitignore
 └── requirements.txt
+└── screenshots/
+    ├── chatbot.png
+    └── conversation.png
 ```
 
 ## Installation
@@ -94,6 +97,11 @@ http://localhost:8501
 ## Security
 
 Never upload your `.env` file or expose your Gemini API key publicly. Keep `.env` in `.gitignore`.
+
+## screenshot
+chatbot interface
+
+python_tutor
 
 ## Author
 

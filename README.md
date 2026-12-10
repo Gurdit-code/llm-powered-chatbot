@@ -98,11 +98,12 @@ http://localhost:8501
 
 Never upload your `.env` file or expose your Gemini API key publicly. Keep `.env` in `.gitignore`.
 
-## screenshot
+## Screenshot
 chatbot interface
+[!general chatbot](screenshots/chatbot.png)
 
 python_tutor
-
+[!python tutor](screenshots/python_tutor.png)
 ## Author
 
 Gurditta

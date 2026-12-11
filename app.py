@@ -10,7 +10,7 @@ st.set_page_config(page_title="My AI Chatbot",page_icon="🤖")
 st.title("My AI Chatbot")
 
 # FastAPI backend URL
-API_URL = "https://your-backend-name.onrender.com"
+API_URL = "https://llm-powered-chatbot.onrender.com/chat"
 
 
 # Initialize chat history
